@@ -1,0 +1,23 @@
+# Dependency Directories
+frontend/node_modules/
+backend/.venv/
+.venv/
+
+# Next.js Build Outputs
+frontend/.next/
+frontend/out/
+
+# Python Cache & Databases
+backend/__pycache__/
+backend/raze.db
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Credentials & Environments
+.env
+.env.local
+
+# Operating System Logs
+.DS_Store
+Thumbs.db
