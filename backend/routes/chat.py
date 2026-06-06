@@ -99,6 +99,12 @@ def stream_chat():
             "content": msg.content
         })
 
+    # Extract details locally to prevent DetachedInstanceError when generator runs
+    session_title = session.title
+    user_name = g.user.name
+    from flask import current_app
+    app = current_app._get_current_object()
+
     def generate():
         assistant_content = ""
         openai_api_key = Config.OPENAI_API_KEY
@@ -116,7 +122,7 @@ def stream_chat():
                 )
                 
                 # yield initial metadata
-                yield f"data: {json.dumps({'session_id': session_id, 'title': session.title})}\n\n"
+                yield f"data: {json.dumps({'session_id': session_id, 'title': session_title})}\n\n"
                 
                 for chunk in stream:
                     content = chunk.choices[0].delta.content
@@ -138,9 +144,9 @@ def stream_chat():
                     time.sleep(0.04)
         else:
             # Local high fidelity mock response simulation (SSE text-typewriter stream)
-            yield f"data: {json.dumps({'session_id': session_id, 'title': session.title})}\n\n"
+            yield f"data: {json.dumps({'session_id': session_id, 'title': session_title})}\n\n"
             
-            welcome = f"Hello {g.user.name}! I am Raze, your conversational AI assistant. "
+            welcome = f"Hello {user_name}! I am Raze, your conversational AI assistant. "
             yield f"data: {json.dumps({'content': welcome})}\n\n"
             assistant_content += welcome
             time.sleep(0.1)
@@ -153,8 +159,7 @@ def stream_chat():
                 
         # Save complete Assistant message to DB (using new connection context to prevent threading/session issues in generators)
         # We need to write this inside the app context
-        from flask import current_app
-        with current_app.app_context():
+        with app.app_context():
             db.session.add(Message(session_id=session_id, role="assistant", content=assistant_content))
             db.session.commit()
             

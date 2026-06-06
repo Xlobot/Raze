@@ -5,8 +5,8 @@ from dotenv import load_dotenv
 basedir = os.path.abspath(os.path.dirname(__file__))
 parentdir = os.path.abspath(os.path.join(basedir, ".."))
 
-load_dotenv(os.path.join(basedir, ".env"))
-load_dotenv(os.path.join(parentdir, ".env"))
+load_dotenv(os.path.join(basedir, ".env"), override=True)
+load_dotenv(os.path.join(parentdir, ".env"), override=True)
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "raze-secret-key-12345")
